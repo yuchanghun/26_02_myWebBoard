@@ -29,7 +29,7 @@ app.use(express.json()); //application/json 파싱
 app.use(express.urlencoded({extended:true}));
 
 // 세션 설정
-const session = require('express=session');
+const session = require('express-session');
 app.use( session({
     secret: crypto.randomBytes(32).toString('hex'),
     resave: false,
