@@ -18,7 +18,7 @@ router.route('/write')
 
     // 글등록
     try{
-        let sql = `insert into board values(Null, '${userid}', title('${title}'), '${content}', 0,now(),'')`;
+        let sql = `insert into board values(Null, '${userid}', '${title}', '${content}', 0,now(),'')`;
         let [results] = await dbConn.query(sql);
         console.log('글쓰기 성공', results);
         return res.render('write_res', {error: false});
