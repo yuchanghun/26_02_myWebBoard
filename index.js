@@ -33,7 +33,7 @@ const session = require('express-session');
 app.use( session({
     secret: crypto.randomBytes(32).toString('hex'),
     resave: false,
-    saveUnintialized: true,
+    saveUninitialized: true,
     cookie: {
         maxAge: 1000*60*60*24
     }
@@ -44,6 +44,6 @@ app.use('/users', require('./routes/userRoutes'));
 
 // 서버실행
 app.listen(PORT, '0.0.0.0', () => {
-    console.log(`SErver is running on port:${PORT}` );
+    console.log(`Server is running on port:${PORT}` );
 });
 
