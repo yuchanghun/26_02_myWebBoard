@@ -13,10 +13,6 @@ const app = express();
 // 포트 설정
 const PORT = Number(process.env.PORT) || 3000;
 
-app.get('/',(req,res) => {
-    res.status(200);
-    res.send('myWebBoard')
-});
 
 //뷰 엔진 설정
 app.set('view engine', 'ejs');
@@ -39,8 +35,26 @@ app.use( session({
     }
 }));
 
+// 메인 페이지
+app.get('/', (req, res) => {
+    if (!req.session.userid) {
+        return res.redirect('/users/login');
+    } else {
+        return res.redirect('/board/list');
+    }
+});
+
 // 라우터 미들웨어 등록
 app.use('/users', require('./routes/userRoutes'));
+
+// 게시판 로그인 확인
+app.use('/board', (req, res, next) => {
+    if (!req.session.userid) {
+        return res.redirect('/users/login');
+    }
+    next();
+});
+
 app.use('/board', require('./routes/boardRoutes'));
 
 // 서버실행

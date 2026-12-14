@@ -21,12 +21,13 @@
         <tr>
             <td><%= row.idx %></td>
             <td><%= row.userid %></td>
-            <td><a href="/board/view/<%= row.idx %>"><%= row.title %></a></td>
+            <td><a href="/board/view/<%= row.idx %>/<%= page %>"><%= row.title %></a></td>
             <td><%= row.reg_date %></td>
             <td><%= row.hit %></td>
         </tr>
         <% } %>
     </table>
+    <p><a href="/board/write">글쓰기</a></p>
     <%
         let prev = Number(page) -1;
         let next = Number(page) +1;
