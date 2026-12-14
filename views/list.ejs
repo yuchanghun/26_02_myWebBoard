@@ -15,15 +15,15 @@
             <th>작성일</th>
             <th>조회</th>
         </tr>
-        <% for(let i =0 ; i < row.length; i++) {
-            let row = row[i];
+        <% for(let i =0 ; i < rows.length; i++) {
+            let row = rows[i];
         %>
         <tr>
-            <td><% row.idx %></td>
-            <td><% row.userid %></td>
-            <td><% row.title 5></td>
-            <td><% row.reg_data %></td>
-            <td><% row.hit %></td>
+            <td><%= row.idx %></td>
+            <td><%= row.userid %></td>
+            <td><a href="/board/view/<%= row.idx %>"><%= row.title %></a></td>
+            <td><%= row.reg_date %></td>
+            <td><%= row.hit %></td>
         </tr>
         <% } %>
     </table>
@@ -33,7 +33,7 @@
     %>
     <table>
         <tr>
-            <td width="33%"">
+            <td width="33%">
                 <% if(prev >= 0) { %>
                 <a href ="/board/list/<%=prev%>">[이전]</a>
                 <% } %>
