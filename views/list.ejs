@@ -4,10 +4,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>게시판</title>
+    <link rel="stylesheet" href="/style.css">
 </head>
 <body>
     <h1>게시판</h1>
-    <table>
+    <a href="/users/logout" class="logout">로그아웃</a>
+
+    <form action="/board/search" method="post" class="search-form">
+        <input type="text" name="keyword" class="search-input" placeholder="제목 검색" required>
+        <input type="submit" value="검색" class="search-button">
+    </form>
+
+    <% if (search) { %>
+        <p><a href="/board/list">전체보기</a></p>
+    <% } %>
+
+    <table class="board-table">
         <tr>
             <th>번호</th>
             <th>작성자</th>
@@ -27,18 +39,23 @@
         </tr>
         <% } %>
     </table>
-    <p><a href="/board/write">글쓰기</a></p>
+    <p class="write-link"><a href="/board/write">글쓰기</a></p>
     <%
         let prev = Number(page) -1;
         let next = Number(page) +1;
     %>
-    <table>
+    <table class="page-table">
         <tr>
             <td width="33%">
                 <% if(prev >= 0) { %>
                 <a href ="/board/list/<%=prev%>">[이전]</a>
                 <% } %>
             </td>
+            
+            <td width="33%">
+                <%= Number(page) + 1 %> / <%= totalPage %>
+            </td>
+            
             <td width="33%">
                 <% if(next < totalPage) { %>
                 <a href ="/board/list/<%=next%>">[다음]</a>

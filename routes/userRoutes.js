@@ -84,5 +84,16 @@ router.route('/info')
     return res.status(200).send(`사용자 정보: ${userid} / ${name}`);
 })
 
+router.route('/logout')
+.get((req, res) => {
+    req.session.destroy((err) => {
+        if (err) {
+            console.log(err);
+        } else {
+            res.redirect('/');
+        }
+    });
+});
+
 //모듈 내보내기
 module.exports = router;

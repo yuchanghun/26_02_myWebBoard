@@ -4,10 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>글보기</title>
+    <link rel="stylesheet" href="/style.css">
 </head>
-<body>
+<body class="view-page">
     <h1>글보기</h1>
-        <table>
+        <table class="view-table">
             <tr>
                 <td>작성자</td>
                 <td><%= row.userid %></td>
@@ -30,7 +31,7 @@
                 <td><%- row.content %></td>
             </tr>
         </table>
-        <table>
+        <table class="view-actions">
             <% if (row.userid == userid) { %>
             <tr>
                 <td>
@@ -48,5 +49,36 @@
                 </td>
             </tr>
         </table>
+        <h3>댓글 목록</h3>
+
+        <% if (replies.length == 0) { %>
+            <p>아직 댓글이 없습니다.</p>
+        <% } else { %>
+            <table class="reply-table">
+                <tr>
+                    <th>작성자</th>
+                    <th>내용</th>
+                    <th>작성일</th>
+                </tr>
+
+                <% for(let i = 0; i < replies.length; i++) {
+                    let reply = replies[i];
+                %>
+                <tr>
+                    <td><%= reply.userid %></td>
+                    <td><%= reply.content %></td>
+                    <td><%= reply.reg_date %></td>
+                </tr>
+                <% } %>
+            </table>
+        <% } %>
+        <h3>댓글 작성</h3>
+        <form action="/board/reply/<%=row.idx%>/<%=page%>" method="post" class="reply-form">
+            <textarea name="content" rows="3" cols="50" required></textarea>
+            <p>
+                <input type="submit" value="댓글 등록">
+            </p>
+        </form>
+
 </body>
 </html>

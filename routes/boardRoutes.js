@@ -68,7 +68,7 @@ router.route('/list{/*page}')
     try{
         let sql = `select idx, userid, title, reg_date, hit from board order by idx desc limit ${offset}, ${pageCount}`;
         let [rows] = await dbConn.query(sql);
-        return res.render('list', {rows: rows, page: page, totalPage: totalPage});
+        return res.render('list', {rows: rows, page: page, totalPage: totalPage, search: false});
 
     } catch(err){
         console.error(`${page}) 페이지 글목록 조회 오류:`, err);
@@ -108,7 +108,11 @@ router.route('/view/:idx{/*page}')
 
         // 개행 처리
         rows[0].content = nl2br(rows[0].content);
-        return res.render('view', {row: rows[0], page: page, userid: req.session.userid});
+        // 댓글 목록 조회
+        sql = `select * from reply where board_idx = ${parseInt(idx)} order by idx desc`;
+        let [replies] = await dbConn.query(sql);
+        return res.render('view', {row: rows[0], page: page, userid: req.session.userid, replies: replies});
+
     } catch(err) {
         console.error(`${idx} 번호글 조회 오류:`, err);
         res.status(400).send('글 조회 오류');
@@ -208,6 +212,60 @@ router.route('/del/:idx')
         return res.render('del_res', {error: true});
     }
 
+});
+
+// 제목 검색
+router.route('/search')
+.post(async (req, res) => {
+    const {keyword} = req.body;
+
+    if (!keyword) {
+        return res.redirect('/board/list');
+    }
+
+    let dbConn = require('../db/dbConnect');
+
+    try {
+        let sql = `select idx, userid, title, reg_date, hit from board where title like ? order by idx desc`;
+        let [rows] = await dbConn.query(sql, ['%' + keyword + '%']);
+
+        return res.render('list', {rows: rows, page: 0, totalPage: 1, search: true});
+
+    } catch(err) {
+        console.error('검색 오류:', err);
+        return res.status(400).send('검색 오류');
+    }
+});
+
+// 댓글 등록
+router.route('/reply/:idx{/*page}')
+.post(async (req, res) => {
+    let idx = parseInt(req.params.idx);
+    let page = req.params.page || 0;
+
+    if (!req.session.userid) {
+        return res.redirect('/users/login');
+    }
+
+    let userid = req.session.userid;
+    let {content} = req.body;
+
+    if (!idx || !content) {
+        return res.status(400).send('댓글 내용을 입력해주세요.');
+    }
+
+    let dbConn = require('../db/dbConnect');
+
+    try {
+        let sql = 'insert into reply (board_idx, userid, content, reg_date) values (?, ?, ?, now())';
+        let [results] = await dbConn.query(sql, [idx, userid, content]);
+
+        return res.redirect(`/board/view/${idx}/${page}`);
+
+    } catch(err) {
+        console.error('댓글 등록 오류:', err);
+        return res.status(400).send('댓글 등록 오류');
+    }
 });
 
 // 모듈 내보내기
