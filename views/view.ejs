@@ -45,7 +45,11 @@
 
             <tr>
                 <td colspan="2">
-                    <a href="/board/list/<%=page%>">글목록</a>
+                    <% if (search) { %>
+                        <a href="/board/search">글목록</a>
+                    <% } else { %>
+                        <a href="/board/list/<%=page%>">글목록</a>
+                    <% } %>
                 </td>
             </tr>
         </table>

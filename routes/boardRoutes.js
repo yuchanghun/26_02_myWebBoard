@@ -46,6 +46,7 @@ router.route('/write')
 //리스트 페이지
 router.route('/list{/*page}') 
 .get(async(req,res)=>{
+    req.session.keyword = '';
     let page = req.params.page || 0; //page가 없으면 0
     //db연결
     let dbConn = require('../db/dbConnect');
@@ -115,7 +116,7 @@ router.route('/view/:idx{/*page}')
         // 댓글 목록 조회
         sql = `select * from reply where board_idx = ${parseInt(idx)} order by idx desc`;
         let [replies] = await dbConn.query(sql);
-        return res.render('view', {row: rows[0], page: page, userid: req.session.userid, replies: replies});
+        return res.render('view', {row: rows[0], page: page, userid: req.session.userid, replies: replies, search: req.session.keyword});
 
     } catch(err) {
         console.error(`${idx} 번호글 조회 오류:`, err);
@@ -222,6 +223,27 @@ router.route('/del/:idx')
 router.route('/search')
 .post(async (req, res) => {
     const {keyword} = req.body;
+
+    if (!keyword) {
+        return res.redirect('/board/list');
+    }
+    req.session.keyword = keyword;
+
+    let dbConn = require('../db/dbConnect');
+
+    try {
+        let sql = `select idx, userid, title, reg_date, hit from board where title like ? order by idx desc`;
+        let [rows] = await dbConn.query(sql, ['%' + keyword + '%']);
+
+        return res.render('list', {rows: rows, page: 0, totalPage: 1, search: true});
+
+    } catch(err) {
+        console.error('검색 오류:', err);
+        return res.status(400).send('검색 오류');
+    }
+})
+.get(async (req, res) => {
+    let keyword = req.session.keyword;
 
     if (!keyword) {
         return res.redirect('/board/list');
