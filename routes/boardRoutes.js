@@ -165,7 +165,7 @@ router.route('/edit/:idx')
             return res.status(403).send('글 작성자만 수정할 수 있습니다.');
         }
 
-        return res.render('edit_res', {error: false});
+        return res.render('edit_res', {error: false, idx: idx});
     } catch(err) {
         console.error('update 쿼리 오류:', err);
         return res.render('edit_res', {error: true});
