@@ -31,7 +31,11 @@ router.route('/write')
         let sql = `insert into board values(Null, '${userid}', '${title}', '${content}', 0,now(),'')`;
         let [results] = await dbConn.query(sql);
         console.log('글쓰기 성공', results);
-        return res.redirect('/board/list');
+        // 방금 작성한 글번호 조회
+        sql = `select idx from board where userid = '${userid}' order by idx desc limit 1`;
+        let [rows] = await dbConn.query(sql);
+
+        return res.render('write_res', {error: false, idx: rows[0].idx});
 
     } catch(err){
         console.error('쿼리 실행 오류:', err);
